@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PhoneBazaar — Mobile Shopping</title>
+
+    <!-- Google Fonts: Poppins (display), Inter (body), JetBrains Mono (specs/price) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /*============================================================DESIGN TOKENS Background: #F6F7FB (cool off-white) Surface: #FFFFFF Ink (dark navy): #14213D Accent (CTA orange): #FF6B35 Success/teal: #2EC4B6 Muted text: #5B6478============================================================*/
+        :root {
+            --bg: #F6F7FB;
+            --surface: #FFFFFF;
+            --ink: #f8920c;
+            --accent: #FF6B35;
+            --accent-dark: #E0551F;
+            --teal: #2EC4B6;
+            --muted: #5B6478;
+            --border: #E4E7F0;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 8px;
+            --shadow-card: 0 4px 16px rgba(20, 33, 61, 0.06);
+            --shadow-pop: 0 20px 60px rgba(20, 33, 61, 0.25);
+            --font-display: 'Poppins', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+        }
+
+        input {
+            font-family: inherit;
+        }
+
+        /* Visible keyboard focus for accessibility */
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid var(--teal);
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ============================================================
+     LOGIN PAGE
+     ============================================================ */
+        #loginPage {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(255, 107, 53, 0.12), transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(46, 196, 182, 0.14), transparent 40%),
+                var(--ink);
+        }
+
+        .login-card {
+            background: var(--surface);
+            width: 100%;
+            max-width: 380px;
+            border-radius: var(--radius-lg);
+            padding: 40px 32px;
+            box-shadow: var(--shadow-pop);
+        }
+
+        .login-card .brand-mark {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 800;
+            color: #fff;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .login-card h1 {
+            font-family: var(--font-display);
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .login-card p.sub {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            background: var(--bg);
+            transition: border-color .15s ease;
+        }
+
+        .field input:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 13px;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+            font-size: 15px;
+            border-radius: var(--radius-sm);
+            transition: background .15s ease, transform .1s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-dark);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .login-hint {
+            margin-top: 16px;
+            font-size: 12px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .login-error {
+            color: #D93025;
+            font-size: 13px;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        /* ============================================================
+     DASHBOARD / HEADER
+     ============================================================ */
+        #dashboardPage {
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: var(--ink);
+            color: #fff;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .topbar .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-left .site-title {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 19px;
+        }
+
+        .logout-btn {
+            background: transparent;
+            color: #fff;
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            transition: background .15s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hero {
+            padding: 40px 24px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .hero h2 {
+            font-family: var(--font-display);
+            font-size: clamp(24px, 4vw, 34px);
+            font-weight: 700;
+        }
+
+        .hero p {
+            color: var(--muted);
+            margin-top: 6px;
+            font-size: 15px;
+        }
+
+        /* ============================================================
+     PRODUCT GRID — cards styled like a phone silhouette
+     (signature element: the image sits inside a "screen" frame
+     with a notch, echoing the product itself)
+     ============================================================ */
+        .grid-wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 8px 24px 60px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            box-shadow: var(--shadow-card);
+            cursor: pointer;
+            transition: transform .15s ease, box-shadow .15s ease;
+            text-align: left;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(20, 33, 61, 0.12);
+        }
+
+        .phone-frame {
+            background: var(--ink);
+            border-radius: 16px;
+            padding: 8px 8px 12px;
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .phone-frame::before {
+            /* notch */
+            content: "";
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 34px;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 6px;
+            z-index: 2;
+        }
+
+        .phone-frame img {
+            width: 100%;
+            aspect-ratio: 3/4;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .product-card .brand-tag {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--teal);
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .product-card .model-name {
+            font-family: var(--font-display);
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+
+        .product-card .price {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent-dark);
+        }
+
+        /* ============================================================
+     PRODUCT DETAIL MODAL
+     ============================================================ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 33, 61, 0.55);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 32px 16px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .modal-card {
+            background: var(--surface);
+            width: 100%;
+            max-width: 640px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-pop);
+            overflow: hidden;
+            margin-bottom: 32px;
+        }
+
+        .modal-header-strip {
+            background: var(--ink);
+            color: #fff;
+            padding: 14px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .modal-header-strip .student-info {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.6;
+            color: #CDE9E6;
+        }
+
+        .modal-header-strip .student-info b {
+            color: #fff;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-body h2 {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .modal-body .brand-tag {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--teal);
+            font-weight: 700;
+        }
+
+        .modal-body .price-line {
+            font-family: var(--font-mono);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent-dark);
+            margin: 10px 0 18px;
+        }
+
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .image-gallery img {
+            width: 100%;
+            aspect-ratio: 3/4;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+        }
+
+        .specs-line {
+            color: var(--muted);
+            font-size: 13.5px;
+            margin-bottom: 22px;
+        }
+
+        .buy-now-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            font-size: 15.5px;
+            border-radius: var(--radius-sm);
+            transition: background .15s ease;
+        }
+
+        .buy-now-btn:hover {
+            background: var(--accent-dark);
+        }
+
+        /* ============================================================
+     CHECKOUT / OTP FLOW  (appears inside modal, replaces button)
+     ============================================================ */
+        .checkout-box {
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            background: var(--bg);
+        }
+
+        .checkout-box h3 {
+            font-family: var(--font-display);
+            font-size: 16px;
+            margin-bottom: 14px;
+        }
+
+        .checkout-error {
+            color: #D93025;
+            font-size: 13px;
+            margin-top: -6px;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        .otp-hint {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            background: #FFF3EC;
+            border: 1px dashed var(--accent);
+            color: var(--accent-dark);
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .checkout-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1.5px solid var(--border);
+            color: var(--ink);
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        /* ============================================================
+     SUCCESS POPUP
+     ============================================================ */
+        .success-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 33, 61, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 16px;
+        }
+
+        .success-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 36px 30px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            box-shadow: var(--shadow-pop);
+            animation: pop-in .22s ease;
+        }
+
+        @keyframes pop-in {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-check {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--teal);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin: 0 auto 18px;
+        }
+
+        .success-card h3 {
+            font-family: var(--font-display);
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .success-card p {
+            color: var(--muted);
+            font-size: 13.5px;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive tweaks */
+        @media (max-width:520px) {
+            .image-gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .modal-header-strip {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================================================================
+     1. LOGIN PAGE
+     ================================================================ -->
+    <div id="loginPage">
+        <div class="login-card">
+            <div class="brand-mark">PB</div>
+            <h1>Welcome to PhoneBazaar</h1>
+            <p class="sub">Sign in to browse the latest mobiles.</p>
+
+            <p class="login-error" id="loginError">Please enter both a username and password.</p>
+
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="e.g. student01" autocomplete="username" />
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" />
+            </div>
+
+            <button class="btn-primary" id="loginBtn">Log In</button>
+            <p class="login-hint">This is a simulated login for demo purposes — any non-empty username &amp; password
+                will work.</p>
+        </div>
+    </div>
+
+    <!-- ================================================================
+     2. DASHBOARD PAGE (hidden until login)
+     ================================================================ -->
+    <div id="dashboardPage" class="hidden">
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="brand-mark">PB</div>
+                <span class="site-title">PhoneBazaar</span>
+            </div>
+            <button class="logout-btn" id="logoutBtn">Log Out</button>
+        </header>
+
+        <section class="hero">
+            <h2>Find your next phone</h2>
+            <p>20 handpicked mobiles across every major brand. Tap any card for full details.</p>
+        </section>
+
+        <section class="grid-wrap">
+            <div class="product-grid" id="productGrid">
+                <!-- Product cards are injected here by JavaScript -->
+            </div>
+        </section>
+    </div>
+
+    <!-- ================================================================
+     3. PRODUCT DETAIL MODAL (hidden until a product is clicked)
+     ================================================================ -->
+    <div id="modalOverlay" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header-strip">
+                <div class="student-info">
+                    <div><b>Student Name:</b> <span id="studentNameOut"></span></div>
+                    <div><b>Register Number:</b> <span id="registerNoOut"></span></div>
+                </div>
+                <button class="close-btn" id="closeModalBtn" aria-label="Close">✕</button>
+            </div>
+
+            <div class="modal-body">
+                <p class="brand-tag" id="modalBrand"></p>
+                <h2 id="modalModelName"></h2>
+                <p class="price-line" id="modalPrice"></p>
+
+                <div class="image-gallery" id="modalGallery">
+                    <!-- 4 related images injected here -->
+                </div>
+
+                <p class="specs-line" id="modalSpecs"></p>
+
+                <!-- Buy Now button (step 0) -->
+                <button class="buy-now-btn" id="buyNowBtn">Buy Now</button>
+
+                <!-- Checkout flow: phone number -> OTP -> submit -->
+                <div class="checkout-box hidden" id="checkoutBox">
+
+                    <!-- Step 1: phone number -->
+                    <div id="phoneStep">
+                        <h3>Enter your phone number</h3>
+                        <div class="field">
+                            <label for="phoneInput">Phone Number</label>
+                            <input type="tel" id="phoneInput" placeholder="10-digit mobile number" maxlength="10" />
+                        </div>
+                        <p class="checkout-error" id="phoneError">Please enter a valid 10-digit phone number.</p>
+                        <div class="checkout-actions">
+                            <button class="btn-primary" id="sendOtpBtn" style="flex:1;">Send OTP</button>
+                            <button class="btn-secondary" id="cancelCheckoutBtn">Cancel</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: OTP (hidden until phone number is submitted) -->
+                    <div id="otpStep" class="hidden">
+                        <h3>Enter OTP</h3>
+                        <p class="otp-hint" id="otpHint"></p>
+                        <div class="field">
+                            <label for="otpInput">One-Time Password</label>
+                            <input type="text" id="otpInput" placeholder="Enter 4-digit OTP" maxlength="4" />
+                        </div>
+                        <p class="checkout-error" id="otpError">Please enter the 4-digit OTP.</p>
+                        <div class="checkout-actions">
+                            <button class="btn-primary" id="submitOrderBtn" style="flex:1;">Submit</button>
+                            <button class="btn-secondary" id="cancelCheckoutBtn2">Cancel</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+     4. SUCCESS POPUP (hidden until order submitted)
+     ================================================================ -->
+    <div id="successOverlay" class="success-overlay hidden">
+        <div class="success-card">
+            <div class="success-check">✓</div>
+            <h3>Submitted Successfully!</h3>
+            <p>Your order has been placed. A confirmation will be sent to your phone number shortly.</p>
+            <button class="btn-primary" id="successCloseBtn">Continue Shopping</button>
+        </div>
+    </div>
+
+
+    <script>
+        /* ==================================================================
+           CONFIG — edit these two lines with your actual details
+           ================================================================== */
+        const STUDENT_NAME = "Your Name";
+        const REGISTER_NUMBER = "Your Register Number";
+
+        document.getElementById('studentNameOut').textContent = STUDENT_NAME;
+        document.getElementById('registerNoOut').textContent = REGISTER_NUMBER;
+
+        /* ==================================================================
+           PRODUCT DATA — 20 mobiles across various brands.
+           Each product has 4 related placeholder images (picsum.photos,
+           seeded so the same phone always shows the same images).
+           ================================================================== */
+        const PRODUCTS = [
+            { id: 1, brand: "Apple", model: "iPhone 15 Pro Max", price: "₹1,59,900", specs: "6.7\" OLED · A17 Pro · 256GB", seed: "iphone15pm" },
+            { id: 2, brand: "Apple", model: "iPhone 15", price: "₹79,900", specs: "6.1\" OLED · A16 · 128GB", seed: "iphone15" },
+            { id: 3, brand: "Apple", model: "iPhone 14", price: "₹65,900", specs: "6.1\" OLED · A15 · 128GB", seed: "iphone14" },
+            { id: 4, brand: "Samsung", model: "Galaxy S24 Ultra", price: "₹1,29,999", specs: "6.8\" AMOLED · Snapdragon 8 Gen3", seed: "s24ultra" },
+            { id: 5, brand: "Samsung", model: "Galaxy S23", price: "₹64,999", specs: "6.1\" AMOLED · Snapdragon 8 Gen2", seed: "s23" },
+            { id: 6, brand: "Samsung", model: "Galaxy A54", price: "₹38,999", specs: "6.4\" AMOLED · Exynos 1380", seed: "a54" },
+            { id: 7, brand: "OnePlus", model: "OnePlus 12", price: "₹64,999", specs: "6.82\" AMOLED · Snapdragon 8 Gen3", seed: "op12" },
+            { id: 8, brand: "OnePlus", model: "OnePlus Nord 3", price: "₹33,999", specs: "6.74\" AMOLED · Dimensity 9000", seed: "opnord3" },
+            { id: 9, brand: "Google", model: "Pixel 8 Pro", price: "₹1,06,999", specs: "6.7\" LTPO OLED · Tensor G3", seed: "pixel8pro" },
+            { id: 10, brand: "Google", model: "Pixel 8", price: "₹75,999", specs: "6.2\" OLED · Tensor G3", seed: "pixel8" },
+            { id: 11, brand: "Xiaomi", model: "Xiaomi 14", price: "₹69,999", specs: "6.36\" AMOLED · Snapdragon 8 Gen3", seed: "xiaomi14" },
+            { id: 12, brand: "Redmi", model: "Redmi Note 13 Pro", price: "₹27,999", specs: "6.67\" AMOLED · Snapdragon 7s", seed: "redminote13" },
+            { id: 13, brand: "Vivo", model: "Vivo V29", price: "₹32,999", specs: "6.78\" AMOLED · Dimensity 8200", seed: "vivov29" },
+            { id: 14, brand: "Oppo", model: "Oppo Reno 11", price: "₹29,999", specs: "6.7\" AMOLED · Dimensity 7050", seed: "opporeno11" },
+            { id: 15, brand: "Realme", model: "Realme 12 Pro+", price: "₹29,999", specs: "6.7\" AMOLED · Snapdragon 7s Gen2", seed: "realme12pro" },
+            { id: 16, brand: "Motorola", model: "Motorola Edge 40", price: "₹29,999", specs: "6.55\" OLED · Dimensity 8020", seed: "motoedge40" },
+            { id: 17, brand: "Nothing", model: "Nothing Phone (2)", price: "₹44,999", specs: "6.7\" LTPO OLED · Snapdragon 8+", seed: "nothing2" },
+            { id: 18, brand: "Sony", model: "Xperia 1 V", price: "₹1,19,990", specs: "6.5\" 4K OLED · Snapdragon 8 Gen2", seed: "xperia1v" },
+            { id: 19, brand: "Asus", model: "Zenfone 10", price: "₹59,999", specs: "5.9\" AMOLED · Snapdragon 8 Gen2", seed: "zenfone10" },
+            { id: 20, brand: "Honor", model: "Honor Magic 6 Pro", price: "₹79,999", specs: "6.8\" LTPO OLED · Snapdragon 8 Gen3", seed: "honormagic6" },
+        ];
+
+        /** Build 4 related placeholder image URLs for a given phone seed. */
+        function getImagesFor(seed) {
+            const urls = [];
+            for (let i = 1; i <= 4; i++) {
+                urls.push(`https://picsum.photos/seed/${seed}${i}/400/520`);
+            }
+            return urls;
+        }
+
+        /* ==================================================================
+           LOGIN FLOW
+           ================================================================== */
+        const loginPage = document.getElementById('loginPage');
+        const dashboardPage = document.getElementById('dashboardPage');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginError = document.getElementById('loginError');
+
+        loginBtn.addEventListener('click', () => {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            // Simple simulated validation — just checks the fields aren't empty
+            if (!username || !password) {
+                loginError.style.display = 'block';
+                return;
+            }
+            loginError.style.display = 'none';
+
+            loginPage.classList.add('hidden');
+            dashboardPage.classList.remove('hidden');
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            dashboardPage.classList.add('hidden');
+            loginPage.classList.remove('hidden');
+            // reset login fields
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        });
+
+        /* ==================================================================
+           RENDER PRODUCT GRID
+           ================================================================== */
+        const productGrid = document.getElementById('productGrid');
+
+        PRODUCTS.forEach(product => {
+            const card = document.createElement('button');
+            card.className = 'product-card';
+            card.setAttribute('aria-label', `View details for ${product.model}`);
+
+            card.innerHTML = `
+    <div class="phone-frame">
+      <img src="https://picsum.photos/seed/${product.seed}1/300/400" alt="${product.model}" loading="lazy" />
+    </div>
+    <p class="brand-tag">${product.brand}</p>
+    <p class="model-name">${product.model}</p>
+    <p class="price">${product.price}</p>
+  `;
+
+            card.addEventListener('click', () => openProductModal(product));
+            productGrid.appendChild(card);
+        });
+
+        /* ==================================================================
+           PRODUCT DETAIL MODAL
+           ================================================================== */
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalBrand = document.getElementById('modalBrand');
+        const modalModelName = document.getElementById('modalModelName');
+        const modalPrice = document.getElementById('modalPrice');
+        const modalGallery = document.getElementById('modalGallery');
+        const modalSpecs = document.getElementById('modalSpecs');
+
+        function openProductModal(product) {
+            modalBrand.textContent = product.brand;
+            modalModelName.textContent = product.model;
+            modalPrice.textContent = product.price;
+            modalSpecs.textContent = product.specs;
+
+            // Populate the 4-image gallery
+            modalGallery.innerHTML = '';
+            getImagesFor(product.seed).forEach(url => {
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = `${product.model} view`;
+                img.loading = 'lazy';
+                modalGallery.appendChild(img);
+            });
+
+            resetCheckoutFlow();
+            modalOverlay.classList.remove('hidden');
+        }
+
+        function closeProductModal() {
+            modalOverlay.classList.add('hidden');
+        }
+
+        document.getElementById('closeModalBtn').addEventListener('click', closeProductModal);
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeProductModal();
+        });
+
+        /* ==================================================================
+           BUY NOW → PHONE NUMBER → OTP → SUBMIT FLOW
+           ================================================================== */
+        const buyNowBtn = document.getElementById('buyNowBtn');
+        const checkoutBox = document.getElementById('checkoutBox');
+        const phoneStep = document.getElementById('phoneStep');
+        const otpStep = document.getElementById('otpStep');
+        const phoneInput = document.getElementById('phoneInput');
+        const otpInput = document.getElementById('otpInput');
+        const phoneError = document.getElementById('phoneError');
+        const otpError = document.getElementById('otpError');
+        const otpHint = document.getElementById('otpHint');
+        const sendOtpBtn = document.getElementById('sendOtpBtn');
+        const submitOrderBtn = document.getElementById('submitOrderBtn');
+
+        let simulatedOtp = null; // holds the "sent" OTP for this simulated session
+
+        function resetCheckoutFlow() {
+            checkoutBox.classList.add('hidden');
+            buyNowBtn.classList.remove('hidden');
+            phoneStep.classList.remove('hidden');
+            otpStep.classList.add('hidden');
+            phoneInput.value = '';
+            otpInput.value = '';
+            phoneError.style.display = 'none';
+            otpError.style.display = 'none';
+            otpHint.style.display = 'none';
+            simulatedOtp = null;
+        }
+
+        // Step 0 -> 1: reveal the checkout box with the phone number field
+        buyNowBtn.addEventListener('click', () => {
+            buyNowBtn.classList.add('hidden');
+            checkoutBox.classList.remove('hidden');
+        });
+
+        // Cancel buttons (both steps) collapse the checkout box again
+        document.getElementById('cancelCheckoutBtn').addEventListener('click', resetCheckoutFlow);
+        document.getElementById('cancelCheckoutBtn2').addEventListener('click', resetCheckoutFlow);
+
+        // Step 1 -> 2: validate phone number, then simulate sending an OTP
+        sendOtpBtn.addEventListener('click', () => {
+            const phone = phoneInput.value.trim();
+            const isValidPhone = /^[0-9]{10}$/.test(phone);
+
+            if (!isValidPhone) {
+                phoneError.style.display = 'block';
+                return;
+            }
+            phoneError.style.display = 'none';
+
+            // Simulate generating & "sending" a 4-digit OTP
+            simulatedOtp = String(Math.floor(1000 + Math.random() * 9000));
+            otpHint.textContent = `Simulated OTP sent to ${phone}: ${simulatedOtp}`;
+            otpHint.style.display = 'block';
+
+            phoneStep.classList.add('hidden');
+            otpStep.classList.remove('hidden');
+        });
+
+        // Step 2 -> Success: validate OTP, then show the success popup
+        submitOrderBtn.addEventListener('click', () => {
+            const enteredOtp = otpInput.value.trim();
+
+            if (!/^[0-9]{4}$/.test(enteredOtp)) {
+                otpError.textContent = 'Please enter the 4-digit OTP.';
+                otpError.style.display = 'block';
+                return;
+            }
+            if (enteredOtp !== simulatedOtp) {
+                otpError.textContent = 'Incorrect OTP. Please check the hint above and try again.';
+                otpError.style.display = 'block';
+                return;
+            }
+            otpError.style.display = 'none';
+
+            closeProductModal();
+            showSuccessPopup();
+        });
+
+        /* ==================================================================
+           SUCCESS POPUP
+           ================================================================== */
+        const successOverlay = document.getElementById('successOverlay');
+        const successCloseBtn = document.getElementById('successCloseBtn');
+
+        function showSuccessPopup() {
+            successOverlay.classList.remove('hidden');
+        }
+        successCloseBtn.addEventListener('click', () => {
+            successOverlay.classList.add('hidden');
+        });
+    </script>
+
+</body>
+
+</html>
